@@ -1,0 +1,37 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Doubao Link Resolver API",
+    "version": "1.0.0",
+    "description": "解析豆包公开分享链接并返回可下载、可预览的原始图片或视频。默认返回二进制文件，也支持受限的 base64 JSON 输出。"
+  },
+  "servers": [{"url": "https://doubao-link-resolver-api.onrender.com"}],
+  "paths": {
+    "/api/v1/resolve": {
+      "post": {
+        "operationId": "resolveDoubaoShareLink",
+        "summary": "解析豆包公开分享链接",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {"schema": {"$ref": "#/components/schemas/ResolveRequest"}},
+            "application/x-www-form-urlencoded": {"schema": {"$ref": "#/components/schemas/ResolveRequest"}}
+          }
+        },
+        "parameters": [{"name": "output", "in": "query", "schema": {"type": "string", "enum": ["binary", "base64"], "default": "binary"}}],
+        "responses": {
+          "200": {"description": "原始媒体文件或 base64 JSON"},
+          "400": {"description": "请求参数无效"},
+          "413": {"description": "媒体超过 base64 输出限制"},
+          "422": {"description": "分享页无法解析出公开媒体"}
+        }
+      }
+    },
+    "/api/v1/health": {"get": {"operationId": "resolverHealth", "summary": "检查服务状态", "responses": {"200": {"description": "服务正常"}}}}
+  },
+  "components": {
+    "schemas": {
+      "ResolveRequest": {"type": "object", "required": ["url"], "properties": {"url": {"type": "string", "format": "uri"}, "share_url": {"type": "string", "format": "uri"}, "output": {"type": "string", "enum": ["binary", "base64"], "default": "binary"}}}
+    }
+  }
+}

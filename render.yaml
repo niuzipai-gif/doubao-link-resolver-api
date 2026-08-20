@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: doubao-link-resolver-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
